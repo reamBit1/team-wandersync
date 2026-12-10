@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="card">
+  <h1>Your profile</h1>
+  <p class="alert success" th:if="${success}" th:text="${success}"></p>
+  <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+    <label>Email</label>
+    <input type="email" th:value="${email}" disabled>
+    <label for="displayName">Display name</label>
+    <input id="displayName" th:field="*{displayName}" type="text">
+    <p class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></p>
+    <button type="submit">Save</button>
+  </form>
+</main>
+</body>
+</html>

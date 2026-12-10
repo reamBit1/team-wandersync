@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="card">
+  <h1>Welcome, <span th:text="${displayName}">traveller</span>!</h1>
+  <p>You have no trips yet. Trip creation arrives in the next epic.</p>
+</main>
+</body>
+</html>

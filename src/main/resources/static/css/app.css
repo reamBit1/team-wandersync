@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1d2733; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; background: #0b6e6e; }
+.nav a, .nav .link { color: #fff; text-decoration: none; margin-left: 1rem; background: none; border: 0; font: inherit; cursor: pointer; width: auto; padding: 0; margin-top: 0; }
+.nav .brand { margin-left: 0; font-weight: 700; font-size: 1.1rem; }
+.inline { display: inline; }
+.card { max-width: 420px; margin: 1.5rem auto; padding: 1.25rem; background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+label { display: block; margin-top: .9rem; font-weight: 600; }
+input { width: 100%; padding: .7rem; margin-top: .3rem; border: 1px solid #b8c2cc; border-radius: 6px; font-size: 1rem; }
+button { width: 100%; margin-top: 1.2rem; padding: .8rem; border: 0; border-radius: 6px; background: #0b6e6e; color: #fff; font-size: 1rem; cursor: pointer; }
+small { color: #5b6773; }
+.field-error { color: #b00020; margin: .3rem 0 0; font-size: .9rem; }
+.alert { padding: .6rem .8rem; border-radius: 6px; }
+.alert.success { background: #e3f6e8; color: #17692f; }
+.alert.error { background: #fde7e9; color: #b00020; }
