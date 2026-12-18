@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="card">
+  <h1>Create your account</h1>
+  <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+    <label for="displayName">Display name</label>
+    <input id="displayName" th:field="*{displayName}" type="text" autofocus>
+    <p class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></p>
+
+    <label for="email">Email</label>
+    <input id="email" th:field="*{email}" type="email">
+    <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+    <label for="password">Password</label>
+    <input id="password" th:field="*{password}" type="password">
+    <small>At least 8 characters, with a letter and a number.</small>
+    <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" th:field="*{confirmPassword}" type="password">
+    <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+
+    <button type="submit">Register</button>
+  </form>
+  <p>Already have an account? <a th:href="@{/login}">Log in</a></p>
+</main>
+</body>
+</html>
