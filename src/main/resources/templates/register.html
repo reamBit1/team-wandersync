@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Register', ~{::section})}">
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="card">
+<section class="card">
   <h1>Create your account</h1>
   <form th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
     <label for="displayName">Display name</label>
@@ -23,9 +22,9 @@
     <input id="confirmPassword" th:field="*{confirmPassword}" type="password">
     <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
 
-    <button type="submit">Register</button>
+    <button type="submit" class="btn btn-primary">Register</button>
   </form>
   <p>Already have an account? <a th:href="@{/login}">Log in</a></p>
-</main>
+</section>
 </body>
 </html>
