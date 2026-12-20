@@ -19,10 +19,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Compile and run JUnit tests
+      - name: Compile and run JUnit tests with JaCoCo coverage check
         run: |
           if [ ! -f pom.xml ]; then
             echo "No pom.xml yet - nothing to build. Skipping."
             exit 0
           fi
           mvn -B verify
+
+      - name: Print coverage summary to CI logs
+        if: always()
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1 {mi+=$4; ci+=$5; mb+=$6; cb+=$7; ml+=$8; cl+=$9} END {
+              if (cl+ml > 0) {
+                printf "\n=== JaCoCo Coverage Summary ===\n"
+                printf "Line Coverage:     %.2f%% (%d / %d lines)\n", (cl/(cl+ml))*100, cl, cl+ml
+                printf "Instruction Cov.:  %.2f%% (%d / %d instr.)\n", (cb/(cb+mb))*100, cb, cb+mb
+              }
+            }' target/site/jacoco/jacoco.csv
+          else
+            echo "JaCoCo CSV not found."
+          fi
+
+      - name: Upload JaCoCo report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
