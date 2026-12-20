@@ -1,0 +1,64 @@
+package com.wandersync.web;
+
+import com.wandersync.Membership;
+import com.wandersync.Trip;
+import com.wandersync.TripRole;
+import com.wandersync.config.AppUserDetails;
+import com.wandersync.dto.TripForm;
+import com.wandersync.service.TripService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/trips")
+public class TripController {
+
+    private final TripService tripService;
+
+    public TripController(TripService tripService) {
+        this.tripService = tripService;
+    }
+
+    @ModelAttribute("currencies")
+    public List<String> currencies() {
+        return List.of("PKR", "USD", "EUR", "GBP", "AED", "SAR");
+    }
+
+    @GetMapping("/new")
+    public String newTripForm(Model model) {
+        model.addAttribute("tripForm", new TripForm());
+        return "trip-form";
+    }
+
+    @PostMapping
+    public String create(@AuthenticationPrincipal AppUserDetails principal,
+                         @Valid @ModelAttribute("tripForm") TripForm form,
+                         BindingResult result) {
+        if (form.getStartDate() != null && form.getEndDate() != null
+                && form.getEndDate().isBefore(form.getStartDate())) {
+            result.rejectValue("endDate", "dates.invalid", "End date must be on or after the start date.");
+        }
+        if (result.hasErrors()) {
+            return "trip-form";
+        }
+        Trip trip = tripService.createTrip(form, principal.getId());
+        return "redirect:/trips/" + trip.getId();
+    }
+
+    @GetMapping("/{id}")
+    public String detail(@PathVariable Long id,
+                         @AuthenticationPrincipal AppUserDetails principal,
+                         Model model) {
+        Membership membership = tripService.requireMember(id, principal.getId());
+        Trip trip = tripService.getTripForMember(id, principal.getId());
+        model.addAttribute("trip", trip);
+        model.addAttribute("isAdmin", membership.getRole() == TripRole.ADMIN);
+        return "trip-detail";
+    }
+}
