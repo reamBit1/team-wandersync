@@ -91,4 +91,22 @@ public class TripService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
         trip.setInviteCode(null);
     }
+        /** FR-15 / FR-17. Joins the trip as MEMBER. If the user is already in, nothing changes. Returns the trip id. */
+    @Transactional
+    public Long joinByInviteCode(String code, Long userId) {
+        if (code == null || code.isBlank()) {
+            throw new InvalidInviteException();
+        }
+        Trip trip = tripRepository.findByInviteCode(code)
+                .orElseThrow(InvalidInviteException::new);
+
+        boolean alreadyMember = membershipRepository
+                .findByUserIdAndTripId(userId, trip.getId()).isPresent();
+        if (!alreadyMember) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+            membershipRepository.save(new Membership(user, trip, TripRole.MEMBER));
+        }
+        return trip.getId();
+    }
 }

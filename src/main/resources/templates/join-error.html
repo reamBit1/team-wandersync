@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Invite link', ~{::section})}">
+<body>
+<section class="card">
+  <h1>This invite link does not work</h1>
+  <p>The link may have expired or been turned off by the trip admin.</p>
+  <p>Please ask the admin to send you a new link.</p>
+  <p><a th:href="@{/dashboard}">Go to dashboard</a></p>
+</section>
+</body>
+</html>
