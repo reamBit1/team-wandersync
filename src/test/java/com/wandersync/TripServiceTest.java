@@ -107,4 +107,45 @@ class TripServiceTest {
 
         assertSame(trip, service.getTripForMember(5L, 1L));
     }
+        @Test
+    void regenerateInviteCodeChangesCodeForAdmin() {
+        User user = new User("a@example.com", "hash", "A");
+        Trip trip = new Trip("Hunza", "Hunza", LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 25), 1L);
+        trip.setInviteCode("old-code");
+        when(membershipRepo.findByUserIdAndTripId(1L, 5L))
+                .thenReturn(Optional.of(new Membership(user, trip, TripRole.ADMIN)));
+        when(tripRepo.findById(5L)).thenReturn(Optional.of(trip));
+
+        String code = service.regenerateInviteCode(5L, 1L);
+
+        assertNotEquals("old-code", code);
+        assertEquals(code, trip.getInviteCode());
+    }
+
+    @Test
+    void revokeInviteCodeClearsCodeForAdmin() {
+        User user = new User("a@example.com", "hash", "A");
+        Trip trip = new Trip("Hunza", "Hunza", LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 25), 1L);
+        trip.setInviteCode("some-code");
+        when(membershipRepo.findByUserIdAndTripId(1L, 5L))
+                .thenReturn(Optional.of(new Membership(user, trip, TripRole.ADMIN)));
+        when(tripRepo.findById(5L)).thenReturn(Optional.of(trip));
+
+        service.revokeInviteCode(5L, 1L);
+
+        assertNull(trip.getInviteCode());
+    }
+
+    @Test
+    void memberCannotChangeInviteLink() {
+        User user = new User("b@example.com", "hash", "B");
+        Trip trip = new Trip("Hunza", "Hunza", LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 25), 1L);
+        when(membershipRepo.findByUserIdAndTripId(2L, 5L))
+                .thenReturn(Optional.of(new Membership(user, trip, TripRole.MEMBER)));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.regenerateInviteCode(5L, 2L));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(tripRepo, never()).findById(any());
+    }
 }

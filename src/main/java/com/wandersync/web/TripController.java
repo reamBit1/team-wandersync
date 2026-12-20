@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -57,8 +58,27 @@ public class TripController {
                          Model model) {
         Membership membership = tripService.requireMember(id, principal.getId());
         Trip trip = tripService.getTripForMember(id, principal.getId());
+        boolean isAdmin = membership.getRole() == TripRole.ADMIN;
         model.addAttribute("trip", trip);
-        model.addAttribute("isAdmin", membership.getRole() == TripRole.ADMIN);
+        model.addAttribute("isAdmin", isAdmin);
+        if (isAdmin && trip.getInviteCode() != null) {
+            model.addAttribute("inviteUrl", ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path("/join/{code}").buildAndExpand(trip.getInviteCode()).toUriString());
+        }
         return "trip-detail";
+    }
+
+    @PostMapping("/{id}/invite/regenerate")
+    public String regenerateInvite(@PathVariable Long id,
+                                   @AuthenticationPrincipal AppUserDetails principal) {
+        tripService.regenerateInviteCode(id, principal.getId());
+        return "redirect:/trips/" + id;
+    }
+
+    @PostMapping("/{id}/invite/revoke")
+    public String revokeInvite(@PathVariable Long id,
+                               @AuthenticationPrincipal AppUserDetails principal) {
+        tripService.revokeInviteCode(id, principal.getId());
+        return "redirect:/trips/" + id;
     }
 }

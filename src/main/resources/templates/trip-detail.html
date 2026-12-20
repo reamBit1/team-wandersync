@@ -12,6 +12,21 @@
   <p><strong>Status:</strong> <span th:text="${trip.status}"></span></p>
   <p th:if="${isAdmin}">You are the <strong>Admin</strong> of this trip.</p>
   <p th:unless="${isAdmin}">You are a <strong>Member</strong> of this trip.</p>
+
+  <div th:if="${isAdmin}">
+    <h2>Invite link</h2>
+    <p th:if="${inviteUrl}">
+      <input type="text" th:value="${inviteUrl}" readonly onclick="this.select()">
+    </p>
+    <p th:unless="${inviteUrl}">The invite link is turned off.</p>
+    <form th:action="@{/trips/{id}/invite/regenerate(id=${trip.id})}" method="post">
+      <button type="submit">Make a new link</button>
+    </form>
+    <form th:if="${inviteUrl}" th:action="@{/trips/{id}/invite/revoke(id=${trip.id})}" method="post">
+      <button type="submit">Turn off link</button>
+    </form>
+  </div>
+
   <p><a th:href="@{/dashboard}">Back to dashboard</a></p>
 </section>
 </body>
