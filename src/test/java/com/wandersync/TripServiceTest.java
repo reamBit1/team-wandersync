@@ -148,4 +148,52 @@ class TripServiceTest {
         assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
         verify(tripRepo, never()).findById(any());
     }
+        @Test
+    void joinByInviteCodeAddsNewMemberAsMember() {
+        User user = new User("b@example.com", "hash", "B");
+        Trip trip = mock(Trip.class);
+        when(trip.getId()).thenReturn(5L);
+        when(tripRepo.findByInviteCode("abc")).thenReturn(Optional.of(trip));
+        when(membershipRepo.findByUserIdAndTripId(2L, 5L)).thenReturn(Optional.empty());
+        when(userRepo.findById(2L)).thenReturn(Optional.of(user));
+
+        Long tripId = service.joinByInviteCode("abc", 2L);
+
+        assertEquals(5L, (long) tripId);
+        ArgumentCaptor<Membership> captor = ArgumentCaptor.forClass(Membership.class);
+        verify(membershipRepo).save(captor.capture());
+        assertEquals(TripRole.MEMBER, captor.getValue().getRole());
+        assertSame(user, captor.getValue().getUser());
+    }
+
+    @Test
+    void joinByInviteCodeDoesNotAddTwice() {
+        User user = new User("b@example.com", "hash", "B");
+        Trip trip = mock(Trip.class);
+        when(trip.getId()).thenReturn(5L);
+        when(tripRepo.findByInviteCode("abc")).thenReturn(Optional.of(trip));
+        when(membershipRepo.findByUserIdAndTripId(2L, 5L))
+                .thenReturn(Optional.of(new Membership(user, trip, TripRole.MEMBER)));
+
+        Long tripId = service.joinByInviteCode("abc", 2L);
+
+        assertEquals(5L, (long) tripId);
+        verify(membershipRepo, never()).save(any());
+    }
+
+    @Test
+    void joinByInviteCodeRejectsUnknownCode() {
+        when(tripRepo.findByInviteCode("nope")).thenReturn(Optional.empty());
+
+        assertThrows(com.wandersync.service.InvalidInviteException.class,
+                () -> service.joinByInviteCode("nope", 2L));
+        verify(membershipRepo, never()).save(any());
+    }
+
+    @Test
+    void joinByInviteCodeRejectsBlankCode() {
+        assertThrows(com.wandersync.service.InvalidInviteException.class,
+                () -> service.joinByInviteCode(" ", 2L));
+        verifyNoInteractions(tripRepo);
+    }
 }
