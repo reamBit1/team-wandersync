@@ -63,4 +63,32 @@ public class TripService {
         return tripRepository.findById(tripId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
     }
+        /** Only the Admin may manage the invite link (business rule 4). */
+    @Transactional(readOnly = true)
+    public Membership requireAdmin(Long tripId, Long userId) {
+        Membership membership = requireMember(tripId, userId);
+        if (membership.getRole() != TripRole.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the trip admin can do this");
+        }
+        return membership;
+    }
+
+    /** FR-03 / FR-17. Makes a new link. The old link stops working. */
+    @Transactional
+    public String regenerateInviteCode(Long tripId, Long userId) {
+        requireAdmin(tripId, userId);
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
+        trip.setInviteCode(UUID.randomUUID().toString());
+        return trip.getInviteCode();
+    }
+
+    /** FR-17. Turns the link off. */
+    @Transactional
+    public void revokeInviteCode(Long tripId, Long userId) {
+        requireAdmin(tripId, userId);
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trip not found"));
+        trip.setInviteCode(null);
+    }
 }
