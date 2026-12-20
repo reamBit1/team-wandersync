@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Profile', ~{::section})}">
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="card">
+<section class="card">
   <h1>Your profile</h1>
   <p class="alert success" th:if="${success}" th:text="${success}"></p>
   <form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
@@ -14,6 +13,6 @@
     <p class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></p>
     <button type="submit">Save</button>
   </form>
-</main>
+</section>
 </body>
 </html>

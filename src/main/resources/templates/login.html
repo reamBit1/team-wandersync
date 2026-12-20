@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Log in', ~{::section})}">
 <body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="card">
+<section class="card">
   <h1>Log in</h1>
   <p class="alert success" th:if="${param.registered}">Account created. Please log in.</p>
   <p class="alert success" th:if="${param.logout}">You have been logged out.</p>
@@ -16,6 +15,6 @@
     <button type="submit">Log in</button>
   </form>
   <p>New here? <a th:href="@{/register}">Create an account</a></p>
-</main>
+</section>
 </body>
 </html>
