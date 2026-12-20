@@ -64,4 +64,5 @@ public class Trip {
     public void setInviteCode(String inviteCode) { this.inviteCode = inviteCode; }
     public Long getCreatedBy() { return createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+        public void setCurrency(String currency) { this.currency = currency; }
 }

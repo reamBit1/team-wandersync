@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Trip', ~{::section})}">
+<body>
+<section class="card">
+  <h1 th:text="${trip.name}">Trip name</h1>
+  <p><strong>Destination:</strong> <span th:text="${trip.destination}"></span></p>
+  <p><strong>Dates:</strong>
+     <span th:text="${#temporals.format(trip.startDate, 'dd MMM yyyy')}"></span> to
+     <span th:text="${#temporals.format(trip.endDate, 'dd MMM yyyy')}"></span></p>
+  <p><strong>Currency:</strong> <span th:text="${trip.currency}"></span></p>
+  <p><strong>Status:</strong> <span th:text="${trip.status}"></span></p>
+  <p th:if="${isAdmin}">You are the <strong>Admin</strong> of this trip.</p>
+  <p th:unless="${isAdmin}">You are a <strong>Member</strong> of this trip.</p>
+  <p><a th:href="@{/dashboard}">Back to dashboard</a></p>
+</section>
+</body>
+</html>
