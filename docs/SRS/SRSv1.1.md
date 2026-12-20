@@ -285,49 +285,34 @@ Proposed detail for Epics E4 and E5: an Expense stores description, amount in pa
 | Usaed | Course instructor | Approved | 29/11/26 |
 
 ---
-
-## Appendix A: Architectural Views (4+1)
-
-These diagrams describe WanderSync from five viewpoints, following Kruchten's 4+1 model.
-
-| View | Audience | Question it answers | Diagrams |
-|---|---|---|---|
-| Scenarios (+1) | Everyone | What can users do? | Use case diagram |
-| Logical | Developers | What are the main classes and data? | Class diagram, ER diagram |
-| Process | Developers | How does it behave at runtime? | Sequence diagrams (create trip, log expense), state diagram (trip lifecycle), activity diagram (settlement) |
-| Development | Developers | How is the code organised? | Package diagram |
-| Physical | Operations | Where does it run? | Deployment diagram |
-
 ### A.1 Scenarios view (+1)
 Use case diagram: shows actors (Guest, Member, Admin) and main use cases grouped by feature (accounts, trip setup, voting, itinerary, packing, expenses, lifecycle).
-Source: `docs/diagrams/use-case.md`
+Source: `docs/diagrams/use-case-diagram.md`
 
 ### A.2 Logical view
 Class diagram: shows core entities (`User`, `Trip`, `Membership`, `ItineraryItem`, `PackingItem`, `Poll`, `Expense`, `ExpenseShare`), enums (`Role`, `TripStatus`), and the controller/service/repository chain.
-Source: `docs/diagrams/class-diagram.md`
+Source: `docs/diagrams/class-diagram.md` *(add this file if not yet present)*
 
 ER diagram: shows database tables and relationships matching the class diagram.
-Source: `docs/diagrams/database-schema.md`
+Source: `docs/diagrams/erDatabaseTable.md`
 
 ### A.3 Process view
 Sequence diagram (create trip): `User → Browser → TripController → TripService → TripRepository / MembershipRepository → MySQL`, with validation and admin membership creation.
-Source: `docs/diagrams/sequence-create-trip.md`
+Source: `docs/diagrams/sequence-diagram.md`
 
 Sequence diagram (log expense): `ExpenseService` validation, `SplitStrategy.split()`, and saving `Expense` + `ExpenseShare`.
-Source: `docs/diagrams/sequence-add-expense.md`
+Source: `docs/diagrams/expenseSequenceDiagram.md`
 
 State diagram (trip lifecycle): `Draft → Active → Settling → Archived` transitions and locked states.
-Source: `docs/diagrams/trip-lifecycle.md`
+Source: `docs/diagrams/trip-lifecycle-state-diagram.md`
 
 Activity diagram (settlement): balance calculation, greedy debtor/creditor matching, at most `n-1` suggested payments.
-Source: `docs/diagrams/settlement-flowchart.md`
+Source: `docs/diagrams/settlementFlowchart.md`
 
 ### A.4 Development view
 Package diagram: layered organization (presentation, application, domain, infrastructure) and dependency direction.
-Source: `docs/diagrams/package.md`
+Source: `docs/diagrams/package-diagram.md`
 
 ### A.5 Physical view (Deployment)
 Deployment diagram: client, Nginx, application server, Redis, RabbitMQ, PostgreSQL primary/replica nodes with protocols.
 Source: `docs/diagrams/deployment.md`
-
-The use case diagram is the +1: it ties the other four views together, because each scenario can be traced through the class, sequence, package, and deployment views.
