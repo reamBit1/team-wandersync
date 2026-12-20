@@ -3,6 +3,8 @@
       th:replace="~{layout :: layout('Trip', ~{::section})}">
 <body>
 <section class="card">
+  <div class="alert success" th:if="${message}" th:text="${message}"></div>
+
   <h1 th:text="${trip.name}">Trip name</h1>
   <p><strong>Destination:</strong> <span th:text="${trip.destination}"></span></p>
   <p><strong>Dates:</strong>
@@ -12,6 +14,21 @@
   <p><strong>Status:</strong> <span th:text="${trip.status}"></span></p>
   <p th:if="${isAdmin}">You are the <strong>Admin</strong> of this trip.</p>
   <p th:unless="${isAdmin}">You are a <strong>Member</strong> of this trip.</p>
+
+  <h2>Members</h2>
+  <ul>
+    <li th:each="m : ${members}">
+      <span th:text="${m.displayName}">Name</span>
+      <span th:if="${m.self}">(you)</span>
+      - <strong th:text="${m.admin} ? 'Admin' : 'Member'">Role</strong>
+      <form th:if="${isAdmin and !m.admin}"
+            th:action="@{/trips/{id}/members/{mid}/remove(id=${trip.id},mid=${m.membershipId})}"
+            method="post" style="display:inline"
+            onsubmit="return confirm('Remove this member from the trip?')">
+        <button type="submit">Remove</button>
+      </form>
+    </li>
+  </ul>
 
   <div th:if="${isAdmin}">
     <h2>Invite link</h2>

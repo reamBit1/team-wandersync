@@ -5,6 +5,7 @@ import com.wandersync.Trip;
 import com.wandersync.TripRole;
 import com.wandersync.config.AppUserDetails;
 import com.wandersync.dto.TripForm;
+import com.wandersync.service.MemberService;
 import com.wandersync.service.TripService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
@@ -21,9 +23,11 @@ import java.util.List;
 public class TripController {
 
     private final TripService tripService;
+    private final MemberService memberService;
 
-    public TripController(TripService tripService) {
+    public TripController(TripService tripService, MemberService memberService) {
         this.tripService = tripService;
+        this.memberService = memberService;
     }
 
     @ModelAttribute("currencies")
@@ -61,6 +65,7 @@ public class TripController {
         boolean isAdmin = membership.getRole() == TripRole.ADMIN;
         model.addAttribute("trip", trip);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("members", memberService.listMembers(id, principal.getId()));
         if (isAdmin && trip.getInviteCode() != null) {
             model.addAttribute("inviteUrl", ServletUriComponentsBuilder.fromCurrentContextPath()
                     .path("/join/{code}").buildAndExpand(trip.getInviteCode()).toUriString());
@@ -79,6 +84,16 @@ public class TripController {
     public String revokeInvite(@PathVariable Long id,
                                @AuthenticationPrincipal AppUserDetails principal) {
         tripService.revokeInviteCode(id, principal.getId());
+        return "redirect:/trips/" + id;
+    }
+
+    @PostMapping("/{id}/members/{membershipId}/remove")
+    public String removeMember(@PathVariable Long id,
+                               @PathVariable Long membershipId,
+                               @AuthenticationPrincipal AppUserDetails principal,
+                               RedirectAttributes redirectAttributes) {
+        memberService.removeMember(id, membershipId, principal.getId());
+        redirectAttributes.addFlashAttribute("message", "Member removed.");
         return "redirect:/trips/" + id;
     }
 }
