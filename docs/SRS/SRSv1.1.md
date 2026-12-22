@@ -291,7 +291,7 @@ Source: `docs/diagrams/use-case-diagram.md`
 
 ### A.2 Logical view
 Class diagram: shows core entities (`User`, `Trip`, `Membership`, `ItineraryItem`, `PackingItem`, `Poll`, `Expense`, `ExpenseShare`), enums (`Role`, `TripStatus`), and the controller/service/repository chain.
-Source: `docs/diagrams/class-diagram.md` *(add this file if not yet present)*
+Source: `docs/diagrams/classDiagram.md``
 
 ER diagram: shows database tables and relationships matching the class diagram.
 Source: `docs/diagrams/erDatabaseTable.md`
@@ -310,9 +310,9 @@ Activity diagram (settlement): balance calculation, greedy debtor/creditor match
 Source: `docs/diagrams/settlementFlowchart.md`
 
 ### A.4 Development view
-Package diagram: layered organization (presentation, application, domain, infrastructure) and dependency direction.
+Package diagram: layered organization (Package diagram: layered organization (controller → service → repository → model, plus the strategy package for the split types) and dependency direction.) and dependency direction.
 Source: `docs/diagrams/package-diagram.md`
 
 ### A.5 Physical view (Deployment)
-Deployment diagram: client, Nginx, application server, Redis, RabbitMQ, PostgreSQL primary/replica nodes with protocols.
+Deployment diagram: CI/CD and deployment flow. A developer push or pull request runs GitHub Actions (build, test, coverage); a merge to main builds a Docker image that is deployed as a Spring Boot container on Render. Users reach the app over HTTPS, and the app connects to a hosted MySQL database over JDBC.
 Source: `docs/diagrams/deployment.md`
